@@ -41,8 +41,8 @@ python3 run_tests.py
 
 With the local server running, open `http://127.0.0.1:8791/api/evaluate`.
 
-600 synthetic orders: 272 watch-only breaches, 121 breaches with recovery,
-151 promises saved in simulation. That is a simulation result, not a
+10,000 synthetic orders: 4,563 watch-only breaches, 2,191 breaches with recovery,
+2,372 promises saved in simulation. That is a simulation result, not a
 production result. A pilot must measure real exceptions and set targets from
 real baselines.
 

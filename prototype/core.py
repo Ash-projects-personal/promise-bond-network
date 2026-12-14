@@ -315,7 +315,7 @@ def dashboard(partners: list[Partner], orders: list[Order]) -> dict[str, Any]:
     }
 
 
-def evaluate(seed: int = 7, n: int = 600) -> dict[str, Any]:
+def evaluate(seed: int = 7, n: int = 10000) -> dict[str, Any]:
     """Synthetic backtest: does early recovery save promises vs watch-only?"""
     rng = random.Random(seed)
     partners = seed_partners()
