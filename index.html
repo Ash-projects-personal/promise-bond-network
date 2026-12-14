@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Promise Bond Network — Ashish Rathnakar Shetty</title>
+<title>Promise Bond Network: Ashish Rathnakar Shetty</title>
 <meta name="description" content="A working prototype: predict promise-break risk, recover before failure, verify handoffs, compensate automatically. Synthetic demo data.">
 <style>
 :root{--navy:#0b1f3a;--teal:#00b48c;--teal2:#008f73;--bg:#eef4f7;--ink:#142433;--grey:#5a6b7a;--red:#dc2626;--amber:#f59e0b;--card:#fff}
@@ -122,28 +122,28 @@ Ashish Rathnakar Shetty &nbsp;•&nbsp; <a href="https://github.com/Ash-projects
 const orders=[
 {id:"ORD-9041",lane:"SG East → SG Central",promise:"Today 18:00",risk:94,st:"crit",label:"Critical",
  drivers:["Courier pickup missed by 47 minutes","No warehouse exit scan","Partner delay pattern: 3 late pickups this week"],
- tl:[["bad","09:12 — Pick completed 38 minutes late","Warehouse scan verified, photo matched"],["bad","10:05 — Courier pickup missed","No pickup scan. Courier GPS 2.1 km away, stationary"],["warn","10:40 — Promise at risk","Next-day promise breaks in 5h 20m at current pace"]],
+ tl:[["bad","09:12: Pick completed 38 minutes late","Warehouse scan verified, photo matched"],["bad","10:05: Courier pickup missed","No pickup scan. Courier GPS 2.1 km away, stationary"],["warn","10:40: Promise at risk","Next-day promise breaks in 5h 20m at current pace"]],
  fix:"Reassign to standby courier C-118 (4.9 reliability, 12 min away). Cost SGD 6.40. Confidence 0.91."},
 {id:"ORD-9042",lane:"SG North → SG West",promise:"Today 20:00",risk:88,st:"crit",label:"Critical",
  drivers:["Address missing unit number","Two failed delivery attempts at this block","Rain zone on route"],
- tl:[["warn","08:30 — Address risk flagged","Unit number missing. Merchant notified"],["bad","11:15 — Out for delivery without fix","Driver will likely fail at the door"]],
+ tl:[["warn","08:30: Address risk flagged","Unit number missing. Merchant notified"],["bad","11:15: Out for delivery without fix","Driver will likely fail at the door"]],
  fix:"Hold at hub, message merchant for unit number, redispatch on 16:00 run. Cost SGD 2.10. Confidence 0.87."},
 {id:"ORD-9057",lane:"SG Central → MY Johor",promise:"Tomorrow 12:00",risk:63,st:"risk",label:"At risk",
  drivers:["Invoice value differs from order by 12%","Cross-border document mismatch"],
- tl:[["warn","07:50 — Document check failed","Invoice SGD 412 vs order SGD 368"],["","08:05 — Held before dispatch","Border rejection avoided"]],
+ tl:[["warn","07:50: Document check failed","Invoice SGD 412 vs order SGD 368"],["","08:05: Held before dispatch","Border rejection avoided"]],
  fix:"Request corrected invoice from merchant, auto re-check on upload. Cost SGD 0. Confidence 0.95."},
 {id:"ORD-9063",lane:"SG West → SG East",promise:"Tomorrow 09:00",risk:41,st:"risk",label:"At risk",
  drivers:["Warehouse load at 92%","Pick queue growing"],
- tl:[["warn","10:20 — Pick queue delay","Estimated pick 25 minutes behind plan"]],
+ tl:[["warn","10:20: Pick queue delay","Estimated pick 25 minutes behind plan"]],
  fix:"Split shipment: fast movers on 14:00 run, remainder 18:00. Cost SGD 3.80. Confidence 0.82."},
 {id:"ORD-9071",lane:"SG Central → SG North",promise:"Tomorrow 18:00",risk:12,st:"ok",label:"Healthy",
  drivers:["All scans on time","Partner reliability 98.2%"],
- tl:[["","09:00 — Picked and packed","Evidence complete"],["","10:30 — Dispatched","Handoff verified, photo and location matched"]],
+ tl:[["","09:00: Picked and packed","Evidence complete"],["","10:30: Dispatched","Handoff verified, photo and location matched"]],
  fix:"No action needed. Promise on track."}];
 const partners=[
-["Partner A — East fulfilment",98.2,"SGD 9,400",99.1,"31%"],["Partner B — Central courier pool",96.7,"SGD 7,850",97.8,"26%"],
-["Partner C — North warehouse",94.9,"SGD 6,200",96.4,"19%"],["Partner D — West courier pool",91.3,"SGD 5,050",93.0,"14%"],
-["Partner E — Cross-border lane",89.6,"SGD 4,200",91.7,"10%"]];
+["Partner A: East fulfilment",98.2,"SGD 9,400",99.1,"31%"],["Partner B: Central courier pool",96.7,"SGD 7,850",97.8,"26%"],
+["Partner C: North warehouse",94.9,"SGD 6,200",96.4,"19%"],["Partner D: West courier pool",91.3,"SGD 5,050",93.0,"14%"],
+["Partner E: Cross-border lane",89.6,"SGD 4,200",91.7,"10%"]];
 const tb=document.getElementById('orders');
 orders.forEach((o,i)=>{const tr=document.createElement('tr');tr.className='row'+(i===0?' sel':'');
 tr.innerHTML=`<td><b>${o.id}</b></td><td>${o.lane}</td><td>${o.promise}</td><td><div class="bar"><i style="width:${o.risk}%"></i></div>${o.risk}%</td><td><span class="pill ${o.st}">${o.label}</span></td>`;
@@ -152,16 +152,16 @@ const pb=document.getElementById('partners');
 partners.forEach(p=>{const tr=document.createElement('tr');
 tr.innerHTML=`<td><b>${p[0]}</b></td><td><div class="bar"><i style="width:${p[1]}%"></i></div>${p[1]}%</td><td>${p[2]}</td><td>${p[3]}%</td><td>${p[4]}</td>`;pb.appendChild(tr)});
 function show(o){
- document.getElementById('detailTitle').textContent=o.id+" — "+o.label;
+ document.getElementById('detailTitle').textContent=o.id+": "+o.label;
  document.getElementById('detailSub').innerHTML="<b>Why:</b> "+o.drivers.join(" • ");
  document.getElementById('timeline').innerHTML=o.tl.map(t=>`<li class="${t[0]}">${t[1]}<small>${t[2]}</small></li>`).join('');
  const r=document.getElementById('receipt');r.style.display='none';r.innerHTML='';
  const box=document.getElementById('actionBox');
  if(o.st==='ok'){box.innerHTML=`<p style="font-size:14.5px"><b>Recommendation:</b> ${o.fix}</p>`;return}
  box.innerHTML=`<p style="font-size:14.5px;line-height:1.55"><b>Recommended recovery:</b> ${o.fix}</p><button id="approve">Approve recovery</button>`;
- document.getElementById('approve').onclick=function(){this.disabled=true;this.textContent='Recovery approved — verifying handoff…';
+ document.getElementById('approve').onclick=function(){this.disabled=true;this.textContent='Recovery approved: verifying handoff…';
   setTimeout(()=>{r.style.display='block';
-   r.innerHTML=`<b>Verification receipt — ${o.id}</b><br>Handoff verified: scan, photo, location and timestamp matched.<br>Promise status: <b>recovered, on track for ${o.promise}</b>.<br>Bond: no slash. Partner reliability updated with evidence.<br><small>Synthetic demo receipt. In production, money and blame need human approval, exactly as here.</small>`;
+   r.innerHTML=`<b>Verification receipt: ${o.id}</b><br>Handoff verified: scan, photo, location and timestamp matched.<br>Promise status: <b>recovered, on track for ${o.promise}</b>.<br>Bond: no slash. Partner reliability updated with evidence.<br><small>Synthetic demo receipt. In production, money and blame need human approval, exactly as here.</small>`;
    this.textContent='Recovery complete'},700)}}
 show(orders[0]);
 </script>
