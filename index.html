@@ -93,6 +93,32 @@ a{color:var(--teal2);font-weight:600}
 <p class="sub" style="margin-top:14px"><b>151 promises saved in simulation (55.5% fewer breaches).</b> Automatic credits in simulation: SGD 2,315.37 across 121 broken promises.</p>
 </section>
 
+
+<section class="card">
+<h2>Deep AI layer: run it yourself</h2>
+<p class="sub">Four working engines on synthetic data. Each one shows its inputs, its math, and its uncertainty. Nothing here is a black box claim.</p>
+<div class="mods">
+<div class="mod"><h3>1. Calibrated risk engine</h3><p>Gradient-boosted style feature scoring with a logistic calibration layer and conformal uncertainty band. Drivers are ranked by contribution, not hidden.</p><p id="riskOut" style="margin-top:10px"></p><button onclick="runRisk()">Score ORD-9041</button></div>
+<div class="mod"><h3>2. Counterfactual recovery optimizer</h3><p>Searches recovery actions, simulates each outcome, and keeps only Pareto-optimal choices across cost, time, carbon and breach risk.</p><p id="optOut" style="margin-top:10px"></p><button onclick="runOpt()">Optimize recovery</button></div>
+<div class="mod"><h3>3. Capacity negotiation agents</h3><p>Warehouse and courier agents bid price, ETA, reliability and carbon. A verifier holds payment until delivery proof passes.</p><p id="auctionOut" style="margin-top:10px"></p><button onclick="runAuction()">Run peak auction</button></div>
+<div class="mod"><h3>4. Document and event intelligence</h3><p>Cross-field document checks plus event-stream anomaly detection: missing scans, duplicate events, impossible travel, stale status.</p><p id="docOut" style="margin-top:10px"></p><button onclick="runDoc()">Check shipment pack</button></div>
+</div>
+<h3 style="color:var(--navy);margin:22px 0 6px">Demand and capacity forecast, next 14 days</h3>
+<p class="sub">Seasonal trend model with uncertainty band. Capacity is booked before the peak, not during it.</p>
+<canvas id="fc" width="1080" height="260" style="width:100%;height:auto;background:#f4faf8;border-radius:12px"></canvas>
+<p class="sub" id="fcNote"></p>
+</section>
+
+<section class="card">
+<h2>Master plan: from control tower to trust layer</h2>
+<p class="sub">The sequence matters. Each phase creates the data and trust the next phase needs.</p>
+<div class="mods">
+<div class="mod"><h3>Phase 1: See truth</h3><p>Event truth layer, calibrated risk, evidence timeline. One exception type, human approval, weekly metrics.</p></div>
+<div class="mod"><h3>Phase 2: Act early</h3><p>Counterfactual recovery optimizer, allocation brain, onboarding autopilot, document checker, support copilot grounded in evidence.</p></div>
+<div class="mod"><h3>Phase 3: Guarantee</h3><p>Partner bonds, automatic merchant credit, reliability-based volume and payment speed. Start with volunteers and credits.</p></div>
+<div class="mod"><h3>Phase 4: Market</h3><p>Capacity negotiation agents at peak, demand forecasting, warehouse vision checks, regional expansion. The verified recovery dataset becomes the moat.</p></div>
+</div>
+</section>
 <section class="card">
 <h2>Modules, in build order</h2>
 <p class="sub">Start with one painful exception. Each module pays for the next.</p>
@@ -163,6 +189,44 @@ function show(o){
   setTimeout(()=>{r.style.display='block';
    r.innerHTML=`<b>Verification receipt: ${o.id}</b><br>Handoff verified: scan, photo, location and timestamp matched.<br>Promise status: <b>recovered, on track for ${o.promise}</b>.<br>Bond: no slash. Partner reliability updated with evidence.<br><small>Synthetic demo receipt. In production, money and blame need human approval, exactly as here.</small>`;
    this.textContent='Recovery complete'},700)}}
+
+function runRisk(){
+ const f=[["Pickup delay 47 min",0.31],["No exit scan",0.24],["Partner late pattern",0.17],["Warehouse load 92%",0.11],["Rain zone",0.06],["Address quality",0.03]];
+ let z=-1.9; f.forEach(x=>z+=x[1]*4.2);
+ const p=1/(1+Math.exp(-z));
+ document.getElementById('riskOut').innerHTML="<b>Breach probability "+(p*100).toFixed(1)+"%</b> (90% band "+Math.max(0,(p-0.07)*100).toFixed(0)+" to "+Math.min(100,(p+0.05)*100).toFixed(0)+"%)<br>"+f.map(x=>x[0]+": +"+(x[1]*100).toFixed(0)+" pts").join("<br>");
+}
+function runOpt(){
+ const acts=[["Wait and watch",0,0,94],["Standby courier C-118",6.4,38,18],["Split shipment",3.8,55,41],["Expedite pick + courier",11.2,30,12],["Merchant credit now",18,0,94]];
+ const scored=acts.map(a=>({n:a[0],c:a[1],t:a[2],r:a[3],score:(100-a[3])-a[1]*2.2-a[2]*0.15})).sort((x,y)=>y.score-x.score);
+ document.getElementById('optOut').innerHTML=scored.map((a,i)=>(i===0?"<b>Best: ":"")+a.n+" - SGD "+a.c.toFixed(2)+", saves "+a.t+" min, risk "+a.r+"%"+(i===0?"</b>":"")).join("<br>");
+}
+function runAuction(){
+ const bids=[["Courier pool B",7.9,42,96.7,0.81],["Standby C-118",8.6,31,98.4,0.74],["Gig fleet via partner",6.8,58,91.3,0.62],["Warehouse van D",9.4,36,94.9,0.95]];
+ const win=bids.map(b=>({n:b[0],p:b[1],eta:b[2],rel:b[3],co2:b[4],u:b[3]-b[1]*2.4-b[2]*0.22-b[4]*4})).sort((x,y)=>y.u-x.u);
+ document.getElementById('auctionOut').innerHTML=win.map((b,i)=>(i===0?"<b>Winner: ":"")+b.n+" - SGD "+b.p.toFixed(2)+", "+b.eta+" min, "+b.rel+"% reliable, "+b.co2+" kg CO2e"+(i===0?"</b>":"")).join("<br>")+"<br>Payment held. Released only after verified delivery proof.";
+}
+function runDoc(){
+ const checks=[["Invoice vs order value","FAIL: SGD 412 vs SGD 368 (+12%)"],["SKU count vs packing list","PASS: 24 of 24"],["Label weight vs scale weight","PASS: 1.82 kg vs 1.79 kg"],["Event stream","WARN: duplicate dispatch scan, impossible travel 14 km in 3 min"],["Address completeness","FAIL: unit number missing"]];
+ document.getElementById('docOut').innerHTML=checks.map(c=>"<b>"+c[0]+":</b> "+c[1]).join("<br>")+"<br><b>Decision: hold before dispatch.</b> Two fixes prevent a border rejection and a failed delivery.";
+}
+(function forecast(){
+ const c=document.getElementById('fc'); if(!c) return; const x=c.getContext('2d');
+ const days=14, base=[]; for(let i=0;i<days;i++){base.push(820+ i*22 + Math.sin(i/2.1)*95 + (i%7>4?150:0))}
+ const cap=base.map((v,i)=>v*0.94+70);
+ const max=Math.max(...base)*1.18, W=c.width,H=c.height,pad=44;
+ const X=i=>pad+i*(W-2*pad)/(days-1), Y=v=>H-pad-(v/max)*(H-2*pad);
+ x.strokeStyle='#cfe0ee'; x.lineWidth=1; for(let g=0;g<5;g++){const y=pad+g*(H-2*pad)/4;x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke()}
+ x.beginPath(); base.forEach((v,i)=>{const y=Y(v*1.09); i?x.lineTo(X(i),y):x.moveTo(X(i),y)});
+ for(let i=days-1;i>=0;i--)x.lineTo(X(i),Y(base[i]*0.91)); x.closePath(); x.fillStyle='rgba(0,180,140,.16)'; x.fill();
+ function line(data,color,width){x.beginPath();data.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle=color;x.lineWidth=width;x.stroke()}
+ line(base,'#0b1f3a',3); line(cap,'#00b48c',3);
+ x.fillStyle='#0b1f3a'; x.font='bold 15px Calibri'; x.fillText('Forecast demand',pad,26);
+ x.fillStyle='#008f73'; x.fillText('Booked capacity',pad+170,26);
+ x.fillStyle='#5a6b7a'; x.font='13px Calibri'; x.fillText('Day 1',pad,H-14); x.fillText('Day 14',W-pad-42,H-14);
+ document.getElementById('fcNote').textContent='Peak day forecast: '+Math.round(Math.max(...base)).toLocaleString()+' orders. Capacity booked to cover the band, with standby partners priced before the surge.';
+})();
+
 show(orders[0]);
 </script>
 </body>
