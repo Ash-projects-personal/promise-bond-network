@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promise Bond Network — Ashish Rathnakar Shetty</title>
+<meta name="description" content="A working prototype: predict promise-break risk, recover before failure, verify handoffs, compensate automatically. Synthetic demo data.">
+<style>
+:root{--navy:#0b1f3a;--teal:#00b48c;--teal2:#008f73;--bg:#eef4f7;--ink:#142433;--grey:#5a6b7a;--red:#dc2626;--amber:#f59e0b;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Calibri,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:28px 5vw 22px;border-bottom:5px solid var(--teal)}
+header .k{color:var(--teal);font-weight:700;letter-spacing:.14em;font-size:12px}
+header h1{margin:8px 0 6px;font-size:clamp(26px,4vw,42px);line-height:1.08}
+header p{margin:0;color:#d7e3ee;max-width:760px;line-height:1.5}
+header .who{margin-top:14px;font-size:14px;color:#fff}
+main{padding:22px 5vw 40px;max-width:1240px;margin:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--navy);color:#fff;border-radius:14px;padding:18px;text-align:center}
+.kpi b{font-size:32px;display:block}.kpi span{font-size:12.5px;color:#cfe0ee}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(11,31,58,.07);margin-bottom:18px}
+.card h2{margin:0 0 4px;color:var(--navy);font-size:20px}.card .sub{color:var(--grey);font-size:13.5px;margin:0 0 14px;line-height:1.45}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--grey);font-size:12px;letter-spacing:.06em;padding:8px 6px;border-bottom:2px solid var(--bg)}
+td{padding:10px 6px;border-bottom:1px solid var(--bg)}tr.row{cursor:pointer}tr.row:hover{background:#f4faf8}tr.sel{background:#e6f6f1}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.crit{background:#fde8e8;color:var(--red)}.risk{background:#fef3d8;color:#92600a}.ok{background:#e2f5ee;color:var(--teal2)}
+.bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:var(--teal)}
+.tl{list-style:none;margin:0;padding:0}.tl li{padding:10px 0 10px 22px;border-left:3px solid var(--bg);position:relative;font-size:14px;line-height:1.45}
+.tl li::before{content:"";position:absolute;left:-7px;top:15px;width:11px;height:11px;border-radius:50%;background:var(--teal)}
+.tl li.bad::before{background:var(--red)}.tl li.warn::before{background:var(--amber)}
+.tl small{color:var(--grey);display:block}
+button{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:15px;font-weight:700;cursor:pointer;width:100%}
+button:hover{background:var(--teal2)}button:disabled{background:#9db8c6;cursor:default}
+.receipt{display:none;background:#e2f5ee;border:1.5px solid var(--teal);border-radius:12px;padding:16px;margin-top:14px;font-size:14px;line-height:1.6}
+.receipt b{color:var(--navy)}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.mod{background:#f4faf8;border-left:5px solid var(--teal);border-radius:10px;padding:16px}.mod h3{margin:0 0 6px;color:var(--navy);font-size:15.5px}.mod p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center}
+.bt div{background:var(--bg);border-radius:12px;padding:18px}.bt b{font-size:34px;color:var(--navy);display:block}.bt span{font-size:13px;color:var(--grey)}
+.btbar{height:14px;border-radius:99px;margin:12px 0 4px}.watch{background:var(--red);width:100%}.rec{background:var(--teal);width:44.5%}
+footer{color:var(--grey);font-size:13px;line-height:1.6;padding:0 5vw 34px;max-width:1240px;margin:auto}
+a{color:var(--teal2);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<div class="k">WORKING PROTOTYPE &nbsp;•&nbsp; SYNTHETIC DEMO DATA</div>
+<h1>Competitors sell visibility.<br>GO-GENIE can guarantee the promise.</h1>
+<p>Promise Bond Network predicts which orders will break their delivery promise, recommends the cheapest safe recovery for human approval, verifies every handoff with evidence, and pays an automatic merchant credit from the responsible partner bond if the promise still breaks.</p>
+<div class="who"><b>Ashish Rathnakar Shetty</b> &nbsp;•&nbsp; MS in Artificial Intelligence, UNT &nbsp;•&nbsp; shetty.ashishwork@gmail.com</div>
+</header>
+<main>
+<section class="kpis">
+<div class="kpi"><b>36</b><span>live orders</span></div>
+<div class="kpi"><b>2</b><span>critical</span></div>
+<div class="kpi"><b>21</b><span>at risk</span></div>
+<div class="kpi"><b>13</b><span>healthy</span></div>
+<div class="kpi"><b>42.2%</b><span>average risk</span></div>
+<div class="kpi"><b>SGD 32,700</b><span>partner bond pool</span></div>
+</section>
+
+<div class="grid">
+<section class="card">
+<h2>Promise control tower</h2>
+<p class="sub">Click an order to see its evidence. Risk is scored from pick delay, scan gaps, address quality, warehouse load, courier capacity and partner history.</p>
+<table><thead><tr><th>Order</th><th>Lane</th><th>Promise</th><th>Risk</th><th>Status</th></tr></thead>
+<tbody id="orders"></tbody></table>
+</section>
+
+<section class="card">
+<h2 id="detailTitle">Order evidence</h2>
+<p class="sub" id="detailSub">Select an order on the left.</p>
+<ul class="tl" id="timeline"></ul>
+<div id="actionBox"></div>
+<div class="receipt" id="receipt"></div>
+</section>
+</div>
+
+<section class="card">
+<h2>Partner bonds</h2>
+<p class="sub">Reliable partners earn volume and faster payment. Repeat failure costs bond and ranking. Evidence also protects partners and gig workers from upstream faults.</p>
+<table><thead><tr><th>Partner</th><th>Promise kept</th><th>Bond</th><th>Scan quality</th><th>Volume share</th></tr></thead>
+<tbody id="partners"></tbody></table>
+</section>
+
+<section class="card">
+<h2>Synthetic backtest: 600 orders</h2>
+<p class="sub">Simulation only. A pilot must measure real exceptions before any production claim.</p>
+<div class="bt">
+<div><b>272</b><span>breaches, watch-only</span><div class="btbar watch"></div></div>
+<div><b>121</b><span>breaches, with recovery</span><div class="btbar rec"></div></div>
+</div>
+<p class="sub" style="margin-top:14px"><b>151 promises saved in simulation (55.5% fewer breaches).</b> Automatic credits in simulation: SGD 2,315.37 across 121 broken promises.</p>
+</section>
+
+<section class="card">
+<h2>Modules, in build order</h2>
+<p class="sub">Start with one painful exception. Each module pays for the next.</p>
+<div class="mods">
+<div class="mod"><h3>1. Promise Protection</h3><p>Risk score plus ranked recovery action with evidence, cost and confidence. Human approves.</p></div>
+<div class="mod"><h3>2. Event Truth Layer</h3><p>One event language across partners: created, picked, packed, dispatched, delivered, returned.</p></div>
+<div class="mod"><h3>3. Onboarding Autopilot</h3><p>Messy spreadsheet or product photos in. Clean SKU, weight, dimensions and fragility out.</p></div>
+<div class="mod"><h3>4. Cross-Border Checker</h3><p>Invoice, packing list, label and value checked against the order before dispatch.</p></div>
+<div class="mod"><h3>5. Allocation Brain</h3><p>Chooses the partner most likely to keep the promise, not only the cheapest.</p></div>
+<div class="mod"><h3>6. Support Copilot</h3><p>Answers with timeline, evidence, root cause and next action. No invented excuses.</p></div>
+<div class="mod"><h3>7. Carbon Ledger</h3><p>Emissions estimate with method, distance, vehicle, load factor and uncertainty shown.</p></div>
+<div class="mod"><h3>Year 2: Capacity Market</h3><p>Partner agents bid price, ETA, reliability and carbon at peak. Payment held until verified delivery.</p></div>
+</div>
+</section>
+
+<section class="card">
+<h2>How to test the code</h2>
+<p class="sub">The repository contains the runnable prototype. Python 3 only, no installs.</p>
+<p style="font-size:14.5px;line-height:1.7"><code>cd prototype</code><br><code>python3 app.py</code> &nbsp;then open <code>http://127.0.0.1:8791</code><br><code>python3 run_tests.py</code> &nbsp;expected: <b>10 tests passed</b><br>Backtest endpoint: <code>/api/evaluate</code></p>
+</section>
+</main>
+<footer>
+All demo data is synthetic. No GO-GENIE data, systems or branding were used. Simulation numbers are not production results; targets must come from measured baselines with operations.<br>
+Ashish Rathnakar Shetty &nbsp;•&nbsp; <a href="https://github.com/Ash-projects-personal">GitHub</a> &nbsp;•&nbsp; <a href="https://www.linkedin.com/in/ashish-r-shetty-4047771b9">LinkedIn</a>
+</footer>
+<script>
+const orders=[
+{id:"ORD-9041",lane:"SG East → SG Central",promise:"Today 18:00",risk:94,st:"crit",label:"Critical",
+ drivers:["Courier pickup missed by 47 minutes","No warehouse exit scan","Partner delay pattern: 3 late pickups this week"],
+ tl:[["bad","09:12 — Pick completed 38 minutes late","Warehouse scan verified, photo matched"],["bad","10:05 — Courier pickup missed","No pickup scan. Courier GPS 2.1 km away, stationary"],["warn","10:40 — Promise at risk","Next-day promise breaks in 5h 20m at current pace"]],
+ fix:"Reassign to standby courier C-118 (4.9 reliability, 12 min away). Cost SGD 6.40. Confidence 0.91."},
+{id:"ORD-9042",lane:"SG North → SG West",promise:"Today 20:00",risk:88,st:"crit",label:"Critical",
+ drivers:["Address missing unit number","Two failed delivery attempts at this block","Rain zone on route"],
+ tl:[["warn","08:30 — Address risk flagged","Unit number missing. Merchant notified"],["bad","11:15 — Out for delivery without fix","Driver will likely fail at the door"]],
+ fix:"Hold at hub, message merchant for unit number, redispatch on 16:00 run. Cost SGD 2.10. Confidence 0.87."},
+{id:"ORD-9057",lane:"SG Central → MY Johor",promise:"Tomorrow 12:00",risk:63,st:"risk",label:"At risk",
+ drivers:["Invoice value differs from order by 12%","Cross-border document mismatch"],
+ tl:[["warn","07:50 — Document check failed","Invoice SGD 412 vs order SGD 368"],["","08:05 — Held before dispatch","Border rejection avoided"]],
+ fix:"Request corrected invoice from merchant, auto re-check on upload. Cost SGD 0. Confidence 0.95."},
+{id:"ORD-9063",lane:"SG West → SG East",promise:"Tomorrow 09:00",risk:41,st:"risk",label:"At risk",
+ drivers:["Warehouse load at 92%","Pick queue growing"],
+ tl:[["warn","10:20 — Pick queue delay","Estimated pick 25 minutes behind plan"]],
+ fix:"Split shipment: fast movers on 14:00 run, remainder 18:00. Cost SGD 3.80. Confidence 0.82."},
+{id:"ORD-9071",lane:"SG Central → SG North",promise:"Tomorrow 18:00",risk:12,st:"ok",label:"Healthy",
+ drivers:["All scans on time","Partner reliability 98.2%"],
+ tl:[["","09:00 — Picked and packed","Evidence complete"],["","10:30 — Dispatched","Handoff verified, photo and location matched"]],
+ fix:"No action needed. Promise on track."}];
+const partners=[
+["Partner A — East fulfilment",98.2,"SGD 9,400",99.1,"31%"],["Partner B — Central courier pool",96.7,"SGD 7,850",97.8,"26%"],
+["Partner C — North warehouse",94.9,"SGD 6,200",96.4,"19%"],["Partner D — West courier pool",91.3,"SGD 5,050",93.0,"14%"],
+["Partner E — Cross-border lane",89.6,"SGD 4,200",91.7,"10%"]];
+const tb=document.getElementById('orders');
+orders.forEach((o,i)=>{const tr=document.createElement('tr');tr.className='row'+(i===0?' sel':'');
+tr.innerHTML=`<td><b>${o.id}</b></td><td>${o.lane}</td><td>${o.promise}</td><td><div class="bar"><i style="width:${o.risk}%"></i></div>${o.risk}%</td><td><span class="pill ${o.st}">${o.label}</span></td>`;
+tr.onclick=()=>{document.querySelectorAll('tr.row').forEach(r=>r.classList.remove('sel'));tr.classList.add('sel');show(o)};tb.appendChild(tr)});
+const pb=document.getElementById('partners');
+partners.forEach(p=>{const tr=document.createElement('tr');
+tr.innerHTML=`<td><b>${p[0]}</b></td><td><div class="bar"><i style="width:${p[1]}%"></i></div>${p[1]}%</td><td>${p[2]}</td><td>${p[3]}%</td><td>${p[4]}</td>`;pb.appendChild(tr)});
+function show(o){
+ document.getElementById('detailTitle').textContent=o.id+" — "+o.label;
+ document.getElementById('detailSub').innerHTML="<b>Why:</b> "+o.drivers.join(" • ");
+ document.getElementById('timeline').innerHTML=o.tl.map(t=>`<li class="${t[0]}">${t[1]}<small>${t[2]}</small></li>`).join('');
+ const r=document.getElementById('receipt');r.style.display='none';r.innerHTML='';
+ const box=document.getElementById('actionBox');
+ if(o.st==='ok'){box.innerHTML=`<p style="font-size:14.5px"><b>Recommendation:</b> ${o.fix}</p>`;return}
+ box.innerHTML=`<p style="font-size:14.5px;line-height:1.55"><b>Recommended recovery:</b> ${o.fix}</p><button id="approve">Approve recovery</button>`;
+ document.getElementById('approve').onclick=function(){this.disabled=true;this.textContent='Recovery approved — verifying handoff…';
+  setTimeout(()=>{r.style.display='block';
+   r.innerHTML=`<b>Verification receipt — ${o.id}</b><br>Handoff verified: scan, photo, location and timestamp matched.<br>Promise status: <b>recovered, on track for ${o.promise}</b>.<br>Bond: no slash. Partner reliability updated with evidence.<br><small>Synthetic demo receipt. In production, money and blame need human approval, exactly as here.</small>`;
+   this.textContent='Recovery complete'},700)}}
+show(orders[0]);
+</script>
+</body>
+</html>
