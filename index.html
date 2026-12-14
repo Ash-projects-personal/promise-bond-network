@@ -134,6 +134,19 @@ a{color:var(--teal2);font-weight:600}
 </div>
 </section>
 
+
+<section class="card">
+<h2>Design decisions, failure modes, evaluation</h2>
+<p class="sub">How I would defend this in a technical deep dive, and how we would know if it works.</p>
+<div class="mods">
+<div class="mod"><h3>Why human approval first</h3><p>Money, blame and customer promises are irreversible. The model ranks and explains. A human approves. Automation expands only for actions with measured accuracy and low cost of error.</p></div>
+<div class="mod"><h3>Why evidence before scores</h3><p>Partners will not trust a score they cannot inspect. Every risk flag links to scans, photos, timestamps and documents. Disputes close on evidence, not opinion.</p></div>
+<div class="mod"><h3>Failure mode: bad data</h3><p>Missing scans and stale statuses get confidence scores, not silent filling. Low-confidence events route to a human queue and count against partner scan quality.</p></div>
+<div class="mod"><h3>Failure mode: partner resistance</h3><p>Start with reputation, volume rewards and credits with volunteers. Cash bonds only after partners see proof protecting them from unfair blame.</p></div>
+<div class="mod"><h3>Failure mode: false alerts</h3><p>Alert budget per operator per shift. Precision tracked weekly. If operations stops trusting the queue, thresholds tighten before features expand.</p></div>
+<div class="mod"><h3>Evaluation plan</h3><p>Baseline first: breach rate, detection lead time, dispute rate, cost per order. Pilot on one lane with a holdout lane. Report weekly, good or bad.</p></div>
+</div>
+</section>
 <section class="card">
 <h2>How to test the code</h2>
 <p class="sub">The repository contains the runnable prototype. Python 3 only, no installs.</p>
